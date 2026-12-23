@@ -2,13 +2,12 @@ import { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Toast } from './components/Toast';
 import { HomeView } from './components/HomeView';
-import { JsonFormatterTool } from './components/JsonFormatterTool';
-import { PasswordGeneratorTool } from './components/PasswordGeneratorTool';
 import { UnlockPdfTool } from './components/UnlockPdfTool';
 import { CompressPdfTool } from './components/CompressPdfTool';
 import { MergePdfTool } from './components/MergePdfTool';
 import { PdfToPngTool } from './components/PdfToPngTool';
 import { ImageToPdfTool } from './components/ImageToPdfTool';
+import { ClipPdfTool } from './components/ClipPdfTool';
 import { ToastMessage, ToolId } from './types';
 import { useLanguage } from './context/LanguageContext';
 
@@ -69,6 +68,10 @@ export default function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {currentTool === 'home' && <HomeView onSelectTool={handleNavigate} />}
 
+        {currentTool === 'clippdf' && (
+          <ClipPdfTool onBack={handleNavigate} onToast={showToast} />
+        )}
+
         {currentTool === 'unlockpdf' && (
           <UnlockPdfTool onBack={handleNavigate} onToast={showToast} />
         )}
@@ -87,14 +90,6 @@ export default function App() {
 
         {currentTool === 'compresspdf' && (
           <CompressPdfTool onBack={handleNavigate} onToast={showToast} />
-        )}
-
-        {currentTool === 'json' && (
-          <JsonFormatterTool onBack={handleNavigate} onToast={showToast} />
-        )}
-
-        {currentTool === 'password' && (
-          <PasswordGeneratorTool onBack={handleNavigate} onToast={showToast} />
         )}
       </main>
 

@@ -1,12 +1,11 @@
 export type ToolId =
   | 'home'
-  | 'unlockpdf'
-  | 'compresspdf'
-  | 'mergepdf'
+  | 'clippdf'
   | 'pdftopng'
   | 'imgtopdf'
-  | 'json'
-  | 'password';
+  | 'unlockpdf'
+  | 'compresspdf'
+  | 'mergepdf';
 
 export type ToolCategory = 'all' | 'dev' | 'security' | 'pdf';
 

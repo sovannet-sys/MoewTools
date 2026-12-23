@@ -65,6 +65,12 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
         shortDesc: 'Main tools dashboard',
         categoryLabel: 'General',
       },
+      clippdf: {
+        name: 'ClipPDF',
+        shortDesc:
+          'Upload a full PDF, enter the page range you want, name the new file, and download it with 100% original quality.',
+        categoryLabel: 'PDF Utility',
+      },
       pdftopng: {
         name: 'PDF to Photo',
         shortDesc:
@@ -94,18 +100,6 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
         shortDesc:
           'Shrink files with Low (30-50%), Medium (50-70%), and High (70-90%) reduction tiers while keeping maximum quality.',
         categoryLabel: 'PDF Utility',
-      },
-      json: {
-        name: 'JSON Formatter & Validator',
-        shortDesc:
-          'Validate, format, minify, and inspect complex JSON objects with syntax error location.',
-        categoryLabel: 'Developer',
-      },
-      password: {
-        name: 'Secure Password Generator',
-        shortDesc:
-          'Generate cryptographic high-entropy passwords with customizable symbols, numbers, and length.',
-        categoryLabel: 'Security',
       },
     },
     footer: {
@@ -141,6 +135,12 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
         shortDesc: 'ផ្ទាំងគ្រប់គ្រងឧបករណ៍ចម្បង',
         categoryLabel: 'ទូទៅ',
       },
+      clippdf: {
+        name: 'ClipPDF',
+        shortDesc:
+          'បង្ហោះឯកសារ PDF ពេញលេញ បញ្ចូលចន្លោះទំព័រដែលត្រូវការ ដាក់ឈ្មោះឯកសារថ្មី និងទាញយកដោយរក្សាគុណភាពដើម 100%។',
+        categoryLabel: 'ឧបករណ៍ PDF',
+      },
       pdftopng: {
         name: 'បំប្លែង PDF ទៅជារូបថត (PDF to Photo)',
         shortDesc:
@@ -170,18 +170,6 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
         shortDesc:
           'បង្រួមទំហំឯកសារជាមួយកម្រិត ទាប (30-50%), មធ្យម (50-70%), និង ខ្ពស់ (70-90%) ដោយរក្សាគុណភាពខ្ពស់បំផុត។',
         categoryLabel: 'ឧបករណ៍ PDF',
-      },
-      json: {
-        name: 'ធ្វើទ្រង់ទ្រាយ និងផ្ទៀងផ្ទាត់ JSON',
-        shortDesc:
-          'ផ្ទៀងផ្ទាត់, ធ្វើទ្រង់ទ្រាយ, បង្រួម និងពិនិត្យទិន្នន័យ JSON ដ៏ស្មុគស្មាញ រួមទាំងបង្ហាញទីតាំងកំហុស syntax។',
-        categoryLabel: 'អ្នកអភិវឌ្ឍន៍',
-      },
-      password: {
-        name: 'បង្កើតលេខសម្ងាត់សុវត្ថិភាព',
-        shortDesc:
-          'បង្កើតលេខសម្ងាត់កម្រិតសុវត្ថិភាពខ្ពស់ (cryptographic entropy) ដោយកំណត់និមិត្តសញ្ញា លេខ និងប្រវែងតាមតម្រូវការ។',
-        categoryLabel: 'សុវត្ថិភាព',
       },
     },
     footer: {

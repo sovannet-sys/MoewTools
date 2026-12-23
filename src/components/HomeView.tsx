@@ -1,11 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Braces,
   FileArchive,
   FileImage,
   Files,
   Image as ImageIcon,
-  KeyRound,
+  Scissors,
   Search,
   Unlock,
   ArrowRight,
@@ -24,6 +23,11 @@ const TOOL_BASE_CONFIG: Array<{
   category: 'dev' | 'security' | 'pdf';
   tags: string[];
 }> = [
+  {
+    id: 'clippdf',
+    category: 'pdf',
+    tags: ['clip', 'clippdf', 'split', 'pdf', 'extract', 'range', 'pages', 'cut', 'trim', 'save', 'new pdf'],
+  },
   {
     id: 'pdftopng',
     category: 'pdf',
@@ -48,16 +52,6 @@ const TOOL_BASE_CONFIG: Array<{
     id: 'compresspdf',
     category: 'pdf',
     tags: ['compress', 'pdf', 'file size', 'reduce', 'optimize', 'shrink', 'mb', 'kb', 'massive'],
-  },
-  {
-    id: 'json',
-    category: 'dev',
-    tags: ['json', 'formatter', 'validator', 'minify', 'pretty print', 'developer', 'parse'],
-  },
-  {
-    id: 'password',
-    category: 'security',
-    tags: ['password', 'generator', 'security', 'random', 'crypto', 'entropy', 'pin'],
   },
 ];
 
@@ -103,6 +97,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTool }) => {
 
   const getToolIcon = (id: ToolId) => {
     switch (id) {
+      case 'clippdf':
+        return <Scissors className="w-4 h-4 text-violet-600 dark:text-violet-400" />;
       case 'pdftopng':
         return <FileImage className="w-4 h-4 text-teal-600 dark:text-teal-400" />;
       case 'imgtopdf':
@@ -113,10 +109,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTool }) => {
         return <Files className="w-4 h-4 text-blue-600 dark:text-blue-400" />;
       case 'compresspdf':
         return <FileArchive className="w-4 h-4 text-orange-600 dark:text-orange-400" />;
-      case 'json':
-        return <Braces className="w-4 h-4 text-amber-600 dark:text-amber-400" />;
-      case 'password':
-        return <KeyRound className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />;
       default:
         return null;
     }
@@ -137,6 +129,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTool }) => {
 
   const getIconBgClass = (id: ToolId) => {
     switch (id) {
+      case 'clippdf':
+        return 'bg-violet-500/10 dark:bg-violet-500/15 group-hover:bg-violet-500/20';
       case 'pdftopng':
         return 'bg-teal-500/10 dark:bg-teal-500/15 group-hover:bg-teal-500/20';
       case 'imgtopdf':
@@ -147,10 +141,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTool }) => {
         return 'bg-blue-500/10 dark:bg-blue-500/15 group-hover:bg-blue-500/20';
       case 'compresspdf':
         return 'bg-orange-500/10 dark:bg-orange-500/15 group-hover:bg-orange-500/20';
-      case 'json':
-        return 'bg-amber-500/10 dark:bg-amber-500/15 group-hover:bg-amber-500/20';
-      case 'password':
-        return 'bg-emerald-500/10 dark:bg-emerald-500/15 group-hover:bg-emerald-500/20';
       default:
         return 'bg-slate-100';
     }
@@ -207,28 +197,6 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTool }) => {
             }`}
           >
             {t.home.categoryPdf}
-          </button>
-          <button
-            id="cat-dev-btn"
-            onClick={() => setSelectedCategory('dev')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-              selectedCategory === 'dev'
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
-            }`}
-          >
-            {t.home.categoryDev}
-          </button>
-          <button
-            id="cat-security-btn"
-            onClick={() => setSelectedCategory('security')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-              selectedCategory === 'security'
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
-            }`}
-          >
-            {t.home.categorySecurity}
           </button>
         </div>
       </div>
