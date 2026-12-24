@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -10,6 +11,7 @@ import {
   Scissors,
   Sparkles,
   UploadCloud,
+  X,
 } from 'lucide-react';
 import { ToolId } from '../types';
 import { formatBytes } from '../utils/formatters';
@@ -50,6 +52,7 @@ export const ClipPdfTool: React.FC<ClipPdfToolProps> = ({ onBack, onToast }) => 
   // User MUST enter a custom name before downloading
   const [newFileName, setNewFileName] = useState('');
   const [nameTouched, setNameTouched] = useState(false);
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -61,6 +64,18 @@ export const ClipPdfTool: React.FC<ClipPdfToolProps> = ({ onBack, onToast }) => 
       }
     };
   }, [downloadUrl]);
+
+  // Close popup on Escape key
+  useEffect(() => {
+    if (!isSuccessModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSuccessModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isSuccessModalOpen]);
 
   const parsedRange = useMemo(() => {
     if (!totalPages) {
@@ -80,6 +95,7 @@ export const ClipPdfTool: React.FC<ClipPdfToolProps> = ({ onBack, onToast }) => 
     setClippedStats(null);
     setNewFileName('');
     setNameTouched(false);
+    setIsSuccessModalOpen(false);
     setProgressPercent(0);
     setProgressStatus('');
   };
@@ -194,6 +210,7 @@ export const ClipPdfTool: React.FC<ClipPdfToolProps> = ({ onBack, onToast }) => 
         originalSize: result.originalSize,
         clippedSize: result.clippedSize,
       });
+      setIsSuccessModalOpen(true);
 
       onToast(
         isKm
@@ -227,6 +244,10 @@ export const ClipPdfTool: React.FC<ClipPdfToolProps> = ({ onBack, onToast }) => 
         ? `កំពុងទាញយក "${sanitizedFileName}"...`
         : `Downloading "${sanitizedFileName}"...`
     );
+    // Defer unmount briefly so the browser finishes initiating the anchor download
+    setTimeout(() => {
+      setIsSuccessModalOpen(false);
+    }, 150);
   };
 
   return (
@@ -522,126 +543,185 @@ export const ClipPdfTool: React.FC<ClipPdfToolProps> = ({ onBack, onToast }) => 
               </div>
             )}
 
-            {/* Step 3: Name new PDF file & Download */}
-            {downloadUrl && clippedStats && !isClipping && (
-              <div
-                id="clip-success-card"
-                className="p-6 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-3xl space-y-5 animate-in fade-in"
-              >
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-extrabold text-slate-900 dark:text-white">
-                      {isKm ? 'កាត់ឯកសារ PDF រួចរាល់!' : 'Your Clipped PDF Is Ready!'}
-                    </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-300">
-                      {isKm
-                        ? `ទំព័រ ${clippedStats.summary} \u2022 ${clippedStats.pageCount} ទំព័រ \u2022 ទំហំ ${formatBytes(clippedStats.clippedSize)}`
-                        : `Pages ${clippedStats.summary} \u2022 ${clippedStats.pageCount} ${
-                            clippedStats.pageCount === 1 ? 'page' : 'pages'
-                          } \u2022 ${formatBytes(clippedStats.clippedSize)}`}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Required File Name Input */}
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="clip-output-filename-input"
-                    className="flex items-center justify-between text-xs font-extrabold text-slate-800 dark:text-slate-200"
-                  >
-                    <span>
-                      {isKm ? 'ដាក់ឈ្មោះឯកសារ PDF ថ្មី' : 'Name Your New PDF File'}{' '}
-                      <span className="text-rose-500">*</span>
-                    </span>
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      {isKm ? 'តម្រូវឱ្យបំពេញមុនទាញយក' : 'Required to download'}
-                    </span>
-                  </label>
-                  <div className="relative flex items-center">
-                    <input
-                      id="clip-output-filename-input"
-                      type="text"
-                      value={newFileName}
-                      onChange={(e) => {
-                        setNewFileName(e.target.value);
-                        if (!nameTouched) setNameTouched(true);
-                      }}
-                      onBlur={() => setNameTouched(true)}
-                      placeholder={
-                        isKm ? 'ឧទាហរណ៍: ជំពូកទី១-សង្ខេប' : 'Enter new file name (e.g. chapter-1)'
-                      }
-                      autoFocus
-                      className={`w-full pl-4 pr-14 py-3 bg-white dark:bg-slate-900 border rounded-2xl text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 transition ${
-                        nameTouched && !isFileNameValid
-                          ? 'border-rose-400 dark:border-rose-500 focus:ring-rose-500/40'
-                          : isFileNameValid
-                          ? 'border-emerald-400 dark:border-emerald-500 focus:ring-emerald-500/40'
-                          : 'border-slate-300 dark:border-slate-600 focus:ring-emerald-500/40'
-                      }`}
-                    />
-                    <span className="absolute right-4 text-xs font-bold text-slate-400 dark:text-slate-500 pointer-events-none select-none">
-                      .pdf
-                    </span>
-                  </div>
-                  {nameTouched && !isFileNameValid ? (
-                    <p
-                      id="clip-filename-error"
-                      className="text-[11px] font-semibold text-rose-600 dark:text-rose-400"
-                    >
-                      {isKm
-                        ? 'សូមបញ្ចូលឈ្មោះឯកសារ PDF ថ្មីមុននឹងទាញយក។'
-                        : 'Please enter a valid file name before downloading.'}
-                    </p>
-                  ) : isFileNameValid ? (
-                    <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                      {isKm
-                        ? `នឹងរក្សាទុកជា: ${sanitizedFileName}`
-                        : `Will save as: ${sanitizedFileName}`}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <a
-                    id="btn-download-clipped-pdf"
-                    href={isFileNameValid ? downloadUrl : undefined}
-                    download={isFileNameValid ? sanitizedFileName : undefined}
-                    onClick={handleDownloadClick}
-                    aria-disabled={!isFileNameValid}
-                    className={`flex-1 py-3.5 px-6 rounded-2xl font-bold text-xs flex items-center justify-center space-x-2 transition text-center ${
-                      isFileNameValid
-                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20 cursor-pointer'
-                        : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed'
-                    }`}
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>
-                      {isFileNameValid
-                        ? isKm
-                          ? `ទាញយក ${sanitizedFileName} (${formatBytes(clippedStats.clippedSize)})`
-                          : `Download ${sanitizedFileName} (${formatBytes(clippedStats.clippedSize)})`
-                        : isKm
-                        ? 'ដាក់ឈ្មោះឯកសារដើម្បីទាញយក'
-                        : 'Enter File Name to Download'}
-                    </span>
-                  </a>
-                  <button
-                    id="btn-clip-another"
-                    type="button"
-                    onClick={handleReset}
-                    className="py-3.5 px-5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-2xl font-bold text-xs transition cursor-pointer"
-                  >
-                    {isKm ? 'កាត់ឯកសារផ្សេងទៀត' : 'Clip Another PDF'}
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         )}
       </div>
+
+      {/* Step 3 Popup: Name new PDF file & Download */}
+      <AnimatePresence>
+        {isSuccessModalOpen && downloadUrl && clippedStats && !isClipping && (
+          <motion.div
+            key="clip-success-modal"
+            id="clip-success-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="clip-success-modal-title"
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            variants={{
+              hidden: {},
+              visible: {},
+              exit: { transition: { duration: 0.35 } },
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            {/* Dedicated GPU-composited dimmed background layer */}
+            <motion.div
+              aria-hidden="true"
+              variants={{
+                hidden: { opacity: 0 },
+                visible: {
+                  opacity: 1,
+                  transition: { duration: 0.35, ease: [0.4, 0, 0.2, 1] },
+                },
+                exit: {
+                  opacity: 0,
+                  transition: { duration: 0.28, ease: [0.4, 0, 1, 1] },
+                },
+              }}
+              onClick={() => setIsSuccessModalOpen(false)}
+              className="fixed inset-0 bg-slate-900/55 will-change-[opacity]"
+            />
+
+            <motion.div
+              id="clip-success-card"
+              variants={{
+                hidden: { opacity: 0, scale: 0.95, y: 14 },
+                visible: {
+                  opacity: 1,
+                  scale: 1,
+                  y: 0,
+                  transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+                },
+                exit: {
+                  opacity: 0,
+                  scale: 0.97,
+                  y: 8,
+                  transition: { duration: 0.22, ease: [0.4, 0, 1, 1] },
+                },
+              }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative z-10 w-full max-w-lg p-6 sm:p-7 bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-800/60 rounded-3xl shadow-2xl space-y-5 will-change-transform"
+            >
+            <button
+              id="btn-close-clip-modal"
+              type="button"
+              onClick={() => setIsSuccessModalOpen(false)}
+              aria-label="Close popup"
+              className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/70 transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center space-x-3 pr-8">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <div>
+                <p
+                  id="clip-success-modal-title"
+                  className="text-base font-extrabold text-slate-900 dark:text-white"
+                >
+                  {isKm ? 'កាត់ឯកសារ PDF រួចរាល់!' : 'Your Clipped PDF Is Ready!'}
+                </p>
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  {isKm
+                    ? `ទំព័រ ${clippedStats.summary} \u2022 ${clippedStats.pageCount} ទំព័រ \u2022 ទំហំ ${formatBytes(clippedStats.clippedSize)}`
+                    : `Pages ${clippedStats.summary} \u2022 ${clippedStats.pageCount} ${
+                        clippedStats.pageCount === 1 ? 'page' : 'pages'
+                      } \u2022 ${formatBytes(clippedStats.clippedSize)}`}
+                </p>
+              </div>
+            </div>
+
+            {/* Required File Name Input */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="clip-output-filename-input"
+                className="flex items-center justify-between text-xs font-extrabold text-slate-800 dark:text-slate-200"
+              >
+                <span>
+                  {isKm ? 'ដាក់ឈ្មោះឯកសារ PDF ថ្មី' : 'Name Your New PDF File'}{' '}
+                  <span className="text-rose-500">*</span>
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  {isKm ? 'តម្រូវឱ្យបំពេញមុនទាញយក' : 'Required to download'}
+                </span>
+              </label>
+              <div className="relative flex items-center">
+                <input
+                  id="clip-output-filename-input"
+                  type="text"
+                  value={newFileName}
+                  onChange={(e) => {
+                    setNewFileName(e.target.value);
+                    if (!nameTouched) setNameTouched(true);
+                  }}
+                  onBlur={() => setNameTouched(true)}
+                  placeholder={
+                    isKm ? 'ឧទាហរណ៍: ជំពូកទី១-សង្ខេប' : 'Enter new file name (e.g. chapter-1)'
+                  }
+                  autoFocus
+                  className={`w-full pl-4 pr-14 py-3 bg-slate-50 dark:bg-slate-900 border rounded-2xl text-sm font-semibold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 transition ${
+                    nameTouched && !isFileNameValid
+                      ? 'border-rose-400 dark:border-rose-500 focus:ring-rose-500/40'
+                      : isFileNameValid
+                      ? 'border-emerald-400 dark:border-emerald-500 focus:ring-emerald-500/40'
+                      : 'border-slate-300 dark:border-slate-600 focus:ring-emerald-500/40'
+                  }`}
+                />
+                <span className="absolute right-4 text-xs font-bold text-slate-400 dark:text-slate-500 pointer-events-none select-none">
+                  .pdf
+                </span>
+              </div>
+              {nameTouched && !isFileNameValid ? (
+                <p
+                  id="clip-filename-error"
+                  className="text-[11px] font-semibold text-rose-600 dark:text-rose-400"
+                >
+                  {isKm
+                    ? 'សូមបញ្ចូលឈ្មោះឯកសារ PDF ថ្មីមុននឹងទាញយក។'
+                    : 'Please enter a valid file name before downloading.'}
+                </p>
+              ) : isFileNameValid ? (
+                <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  {isKm
+                    ? `នឹងរក្សាទុកជា: ${sanitizedFileName}`
+                    : `Will save as: ${sanitizedFileName}`}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a
+                id="btn-download-clipped-pdf"
+                href={isFileNameValid ? downloadUrl : undefined}
+                download={isFileNameValid ? sanitizedFileName : undefined}
+                onClick={handleDownloadClick}
+                aria-disabled={!isFileNameValid}
+                className={`flex-1 py-3.5 px-6 rounded-2xl font-bold text-xs flex items-center justify-center space-x-2 transition text-center ${
+                  isFileNameValid
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20 cursor-pointer'
+                    : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed'
+                }`}
+              >
+                <Download className="w-4 h-4" />
+                <span>
+                  {isFileNameValid
+                    ? isKm
+                      ? `ទាញយក (${formatBytes(clippedStats.clippedSize)})`
+                      : `Download (${formatBytes(clippedStats.clippedSize)})`
+                    : isKm
+                    ? 'ដាក់ឈ្មោះឯកសារដើម្បីទាញយក'
+                    : 'Enter File Name to Download'}
+                </span>
+              </a>
+            </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
