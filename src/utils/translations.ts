@@ -65,6 +65,12 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
         shortDesc: 'Main tools dashboard',
         categoryLabel: 'General',
       },
+      organizepdf: {
+        name: 'Organize PDF',
+        shortDesc:
+          'Drag and drop to reorder PDF pages and rotate individual or all pages with 100% original quality.',
+        categoryLabel: 'PDF Utility',
+      },
       clippdf: {
         name: 'ClipPDF',
         shortDesc:
@@ -134,6 +140,12 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
         name: 'ទំព័រដើម',
         shortDesc: 'ផ្ទាំងគ្រប់គ្រងឧបករណ៍ចម្បង',
         categoryLabel: 'ទូទៅ',
+      },
+      organizepdf: {
+        name: 'Organize PDF',
+        shortDesc:
+          'អូសទាញដើម្បីរៀបចំលំដាប់ទំព័រ PDF ឡើងវិញ និងបង្វិលទំព័រនីមួយៗ ឬទាំងអស់ដោយរក្សាគុណភាពដើម 100%។',
+        categoryLabel: 'ឧបករណ៍ PDF',
       },
       clippdf: {
         name: 'ClipPDF',

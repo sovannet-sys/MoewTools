@@ -8,6 +8,7 @@ import { MergePdfTool } from './components/MergePdfTool';
 import { PdfToPngTool } from './components/PdfToPngTool';
 import { ImageToPdfTool } from './components/ImageToPdfTool';
 import { ClipPdfTool } from './components/ClipPdfTool';
+import { OrganizePdfTool } from './components/OrganizePdfTool';
 import { ToastMessage, ToolId } from './types';
 import { useLanguage } from './context/LanguageContext';
 
@@ -67,6 +68,10 @@ export default function App() {
       {/* Main Content View */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {currentTool === 'home' && <HomeView onSelectTool={handleNavigate} />}
+
+        {currentTool === 'organizepdf' && (
+          <OrganizePdfTool onBack={handleNavigate} onToast={showToast} />
+        )}
 
         {currentTool === 'clippdf' && (
           <ClipPdfTool onBack={handleNavigate} onToast={showToast} />

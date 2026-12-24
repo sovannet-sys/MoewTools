@@ -1,5 +1,6 @@
 export type ToolId =
   | 'home'
+  | 'organizepdf'
   | 'clippdf'
   | 'pdftopng'
   | 'imgtopdf'

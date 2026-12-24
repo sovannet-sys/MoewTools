@@ -4,6 +4,7 @@ import {
   FileImage,
   Files,
   Image as ImageIcon,
+  LayoutGrid,
   Scissors,
   Search,
   Unlock,
@@ -23,6 +24,11 @@ const TOOL_BASE_CONFIG: Array<{
   category: 'dev' | 'security' | 'pdf';
   tags: string[];
 }> = [
+  {
+    id: 'organizepdf',
+    category: 'pdf',
+    tags: ['organize', 'reorder', 'rotate', 'sort', 'arrange', 'turn', 'flip', 'order', 'pages', 'pdf'],
+  },
   {
     id: 'clippdf',
     category: 'pdf',
@@ -97,6 +103,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTool }) => {
 
   const getToolIcon = (id: ToolId) => {
     switch (id) {
+      case 'organizepdf':
+        return <LayoutGrid className="w-4 h-4 text-amber-600 dark:text-amber-400" />;
       case 'clippdf':
         return <Scissors className="w-4 h-4 text-violet-600 dark:text-violet-400" />;
       case 'pdftopng':
@@ -129,6 +137,8 @@ export const HomeView: React.FC<HomeViewProps> = ({ onSelectTool }) => {
 
   const getIconBgClass = (id: ToolId) => {
     switch (id) {
+      case 'organizepdf':
+        return 'bg-amber-500/10 dark:bg-amber-500/15 group-hover:bg-amber-500/20';
       case 'clippdf':
         return 'bg-violet-500/10 dark:bg-violet-500/15 group-hover:bg-violet-500/20';
       case 'pdftopng':
