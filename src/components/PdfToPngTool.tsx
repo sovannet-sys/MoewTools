@@ -180,15 +180,62 @@ export const PdfToPngTool: React.FC<PdfToPngToolProps> = ({ onBack, onToast }) =
     }
   };
 
-  const handleDownloadSinglePng = (page: RenderedPageImage) => {
+  const handleDownloadSinglePng = async (page: RenderedPageImage) => {
     if (!result) return;
     const cleanName = result.fileName.replace(/\.[^/.]+$/, '');
+    const fileName = `${cleanName}-page-${page.pageNumber}.png`;
+
+    const isIOS =
+      typeof navigator !== 'undefined' &&
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+    // On iPhone & iPad, use the native Share Sheet when available so users can tap
+    // "Save Image" (Photos) or "Save to Files" directly from the gesture handler.
+    if (isIOS && typeof navigator.share === 'function' && typeof File === 'function') {
+      try {
+        const pngFile = new File([page.blob], fileName, { type: 'image/png' });
+        if (!navigator.canShare || navigator.canShare({ files: [pngFile] })) {
+          await navigator.share({
+            files: [pngFile],
+            title: fileName,
+          });
+          return;
+        }
+      } catch (err: unknown) {
+        // User dismissed the share sheet — do not trigger an extra download
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        // Otherwise fall through to blob URL download below
+      }
+    }
+
+    // Use a Blob object URL (large base64 data URLs fail silently on iOS/iPadOS Safari)
+    // and delay DOM removal / revocation so mobile browsers finish initiating the download.
+    const blobUrl = URL.createObjectURL(page.blob);
     const a = document.createElement('a');
-    a.href = page.dataUrl;
-    a.download = `${cleanName}-page-${page.pageNumber}.png`;
+    a.href = blobUrl;
+    a.download = fileName;
+    a.rel = 'noopener';
+    a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
+
+    setTimeout(() => {
+      if (a.parentNode) {
+        a.parentNode.removeChild(a);
+      }
+      URL.revokeObjectURL(blobUrl);
+    }, 10000);
+
+    if (isIOS) {
+      onToast(
+        isKhmer
+          ? 'កំពុងទាញយក។ ប្រសិនបើមិនដំណើរការ សូមចុចលើរូបភាព ហើយសង្កត់ជាប់ដើម្បីរក្សាទុក។'
+          : 'Download started. If blocked, tap the image to preview and press-and-hold to save.'
+      );
+    }
   };
 
   return (
