@@ -37,8 +37,8 @@ export const PdfToPngTool: React.FC<PdfToPngToolProps> = ({ onBack, onToast }) =
   const [file, setFile] = useState<File | null>(null);
   const [scale, setScale] = useState<PngDpiScale>(2);
   const [pageRangeMode, setPageRangeMode] = useState<'all' | 'custom'>('all');
-  const [startPage, setStartPage] = useState<number>(1);
-  const [endPage, setEndPage] = useState<number>(1);
+  const [startPage, setStartPage] = useState<string>('1');
+  const [endPage, setEndPage] = useState<string>('1');
   const [detectedPages, setDetectedPages] = useState<number | null>(null);
 
   const [isConverting, setIsConverting] = useState(false);
@@ -72,8 +72,8 @@ export const PdfToPngTool: React.FC<PdfToPngToolProps> = ({ onBack, onToast }) =
         const task = pdfjs.getDocument({ data: new Uint8Array(buffer) });
         const doc = await task.promise;
         setDetectedPages(doc.numPages);
-        setStartPage(1);
-        setEndPage(doc.numPages);
+        setStartPage('1');
+        setEndPage(String(doc.numPages));
       }
     } catch {
       // If inspection fails or requires password, proceed with default
@@ -111,10 +111,28 @@ export const PdfToPngTool: React.FC<PdfToPngToolProps> = ({ onBack, onToast }) =
     try {
       const arrayBuffer = await file.arrayBuffer();
 
-      const pageRangeOpt =
-        pageRangeMode === 'custom'
-          ? { start: Math.max(1, startPage), end: Math.max(startPage, endPage) }
-          : 'all';
+      const maxPage = detectedPages || 9999;
+      let pageRangeOpt: 'all' | { start: number; end: number } = 'all';
+
+      if (pageRangeMode === 'custom') {
+        const rawStart = parseInt(startPage, 10);
+        const rawEnd = parseInt(endPage, 10);
+        const normalizedStart = Math.max(1, Math.min(isNaN(rawStart) ? 1 : rawStart, maxPage));
+        const fallbackEnd = detectedPages ?? normalizedStart;
+        const normalizedEnd = Math.max(1, Math.min(isNaN(rawEnd) ? fallbackEnd : rawEnd, maxPage));
+
+        if (normalizedStart > normalizedEnd) {
+          onToast('Start page cannot be greater than end page.', true);
+          setIsConverting(false);
+          setProgressPercent(0);
+          setProgressStatus('');
+          return;
+        }
+
+        setStartPage(String(normalizedStart));
+        setEndPage(String(normalizedEnd));
+        pageRangeOpt = { start: normalizedStart, end: normalizedEnd };
+      }
 
       const res = await convertPdfToPng(arrayBuffer, file.name, {
         scale,
@@ -370,7 +388,20 @@ export const PdfToPngTool: React.FC<PdfToPngToolProps> = ({ onBack, onToast }) =
                       min={1}
                       max={detectedPages || 9999}
                       value={startPage}
-                      onChange={(e) => setStartPage(Math.max(1, parseInt(e.target.value) || 1))}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === '' || /^\d+$/.test(val)) {
+                          setStartPage(val);
+                        }
+                      }}
+                      onBlur={() => {
+                        const parsed = parseInt(startPage, 10);
+                        const maxPage = detectedPages || 9999;
+                        const clamped = isNaN(parsed)
+                          ? 1
+                          : Math.max(1, Math.min(parsed, maxPage));
+                        setStartPage(String(clamped));
+                      }}
                       className="w-20 p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-center text-slate-900 dark:text-white"
                     />
                   </div>
@@ -379,12 +410,25 @@ export const PdfToPngTool: React.FC<PdfToPngToolProps> = ({ onBack, onToast }) =
                     <input
                       id="input-end-page"
                       type="number"
-                      min={startPage}
+                      min={1}
                       max={detectedPages || 9999}
                       value={endPage}
-                      onChange={(e) =>
-                        setEndPage(Math.max(startPage, parseInt(e.target.value) || startPage))
-                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === '' || /^\d+$/.test(val)) {
+                          setEndPage(val);
+                        }
+                      }}
+                      onBlur={() => {
+                        const parsed = parseInt(endPage, 10);
+                        const maxPage = detectedPages || 9999;
+                        const parsedStart = parseInt(startPage, 10);
+                        const fallback = detectedPages ?? (isNaN(parsedStart) ? 1 : parsedStart);
+                        const clamped = isNaN(parsed)
+                          ? fallback
+                          : Math.max(1, Math.min(parsed, maxPage));
+                        setEndPage(String(clamped));
+                      }}
                       className="w-20 p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-center text-slate-900 dark:text-white"
                     />
                   </div>
