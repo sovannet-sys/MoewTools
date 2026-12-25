@@ -1,6 +1,16 @@
 import { PDFDocument } from 'pdf-lib';
 
-export type PageSizeFormat = 'fit-image' | 'a4' | 'letter';
+export type PageSizeFormat =
+  | 'fit-image'
+  | 'ratio-1-1'
+  | 'ratio-4-5'
+  | 'ratio-4-3'
+  | 'ratio-3-2'
+  | 'ratio-16-9'
+  | 'a4'
+  | 'letter'
+  | 'a5'
+  | 'legal';
 export type PageOrientation = 'auto' | 'portrait' | 'landscape';
 export type PageMargin = 'none' | 'small' | 'medium';
 export type ImageQuality = 'original' | 'high' | 'medium' | 'low';
@@ -29,9 +39,16 @@ export interface ImageToPdfResult {
   totalSizeBytes: number;
 }
 
-const PAGE_DIMENSIONS = {
+const PAGE_DIMENSIONS: Record<Exclude<PageSizeFormat, 'fit-image'>, { width: number; height: number }> = {
+  'ratio-1-1': { width: 600, height: 600 },
+  'ratio-4-5': { width: 600, height: 750 },
+  'ratio-4-3': { width: 600, height: 800 },
+  'ratio-3-2': { width: 560, height: 840 },
+  'ratio-16-9': { width: 472.5, height: 840 },
   a4: { width: 595.28, height: 841.89 },
   letter: { width: 612.0, height: 792.0 },
+  a5: { width: 419.53, height: 595.28 },
+  legal: { width: 612.0, height: 1008.0 },
 };
 
 const MARGIN_SIZES = {

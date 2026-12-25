@@ -535,10 +535,10 @@ export const ImageToPdfTool: React.FC<ImageToPdfToolProps> = ({ onBack, onToast 
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {/* Page Size */}
+                {/* Page Size / Aspect Ratio */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    {isKhmer ? 'ទំហំទំព័រ (Page Size)' : 'Page Size'}
+                    {isKhmer ? 'សមាមាត្រ / ទំហំទំព័រ' : 'Aspect Ratio / Page Size'}
                   </label>
                   <select
                     value={pageSize}
@@ -547,14 +547,25 @@ export const ImageToPdfTool: React.FC<ImageToPdfToolProps> = ({ onBack, onToast 
                     className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-cyan-500 focus:outline-none"
                   >
                     <option value="fit-image">
-                      {isKhmer ? 'តាមទំហំរូបភាព (Fit Image 1:1)' : 'Fit Image (1:1 Aspect)'}
+                      {isKhmer ? 'តាមសមាមាត្ររូបភាពដើម (Default)' : 'Original Image Aspect (Default)'}
                     </option>
-                    <option value="a4">A4 (210 &times; 297 mm)</option>
-                    <option value="letter">US Letter (8.5 &times; 11 in)</option>
+                    <optgroup label={isKhmer ? 'សមាមាត្រទំព័រ (Aspect Ratios)' : 'Aspect Ratios'}>
+                      <option value="ratio-1-1">{isKhmer ? '1:1 (ការ៉េ / Square)' : '1:1 (Square)'}</option>
+                      <option value="ratio-4-5">{isKhmer ? '4:5 (Social)' : '4:5 (Social)'}</option>
+                      <option value="ratio-4-3">{isKhmer ? '4:3 (Classic)' : '4:3 (Classic)'}</option>
+                      <option value="ratio-3-2">{isKhmer ? '3:2 (Photo)' : '3:2 (Photo)'}</option>
+                      <option value="ratio-16-9">{isKhmer ? '16:9 (Widescreen)' : '16:9 (Widescreen)'}</option>
+                    </optgroup>
+                    <optgroup label={isKhmer ? 'ទំហំក្រដាស (Paper Sizes)' : 'Paper Sizes'}>
+                      <option value="a4">A4 (210 &times; 297 mm)</option>
+                      <option value="letter">US Letter (8.5 &times; 11 in)</option>
+                      <option value="a5">A5 (148 &times; 210 mm)</option>
+                      <option value="legal">Legal (8.5 &times; 14 in)</option>
+                    </optgroup>
                   </select>
                 </div>
 
-                {/* Orientation (only if not fit-image) */}
+                {/* Orientation (for non-original and non-square ratios/sizes) */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                     {isKhmer ? 'ទិសដៅទំព័រ (Orientation)' : 'Orientation'}
@@ -562,7 +573,7 @@ export const ImageToPdfTool: React.FC<ImageToPdfToolProps> = ({ onBack, onToast 
                   <select
                     value={orientation}
                     onChange={(e) => setOrientation(e.target.value as PageOrientation)}
-                    disabled={pageSize === 'fit-image' || isConverting}
+                    disabled={pageSize === 'fit-image' || pageSize === 'ratio-1-1' || isConverting}
                     className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-cyan-500 focus:outline-none disabled:opacity-40"
                   >
                     <option value="auto">{isKhmer ? 'ស្វ័យប្រវត្តិ (Auto-detect)' : 'Auto-detect'}</option>
